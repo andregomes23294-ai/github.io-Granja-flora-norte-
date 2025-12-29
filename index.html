@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Granja Flora Norte</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4fbf4;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1b5e20, #66bb6a);
+      color: white;
+      padding: 50px 20px;
+      text-align: center;
+      position: relative;
+    }
+
+    header h1 {
+      font-size: 42px;
+      margin: 0;
+    }
+
+    header::before, header::after {
+      content: "🌸🌺🌼🌸";
+      position: absolute;
+      font-size: 48px;
+      opacity: 0.9;
+    }
+
+    header::before { left: 10px; top: 10px; }
+    header::after { right: 10px; bottom: 10px; }
+
+    nav {
+      background: #ffffff;
+      padding: 12px;
+      text-align: center;
+      border-bottom: 4px solid #2e7d32;
+      position: sticky;
+      top: 0;
+    }
+
+    nav a {
+      color: #2e7d32;
+      text-decoration: none;
+      margin: 0 12px;
+      font-weight: bold;
+    }
+
+    section {
+      padding: 30px 20px;
+      position: relative;
+    }
+
+    section::before, section::after {
+      content: "🌺🌸🌼";
+      position: absolute;
+      font-size: 32px;
+      opacity: 0.4;
+    }
+
+    section::before { left: 5px; top: 5px; }
+    section::after { right: 5px; bottom: 5px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 15px;
+    }
+
+    .card {
+      background: white;
+      padding: 15px;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.12);
+      text-align: center;
+    }
+
+    .card img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    .btn {
+      background: #2e7d32;
+      color: white;
+      padding: 10px 18px;
+      border-radius: 6px;
+      text-decoration: none;
+      display: inline-block;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+
+    footer {
+      background: #1b5e20;
+      color: white;
+      text-align: center;
+      padding: 25px;
+    }
+
+    .hidden { display: none; }
+
+    input {
+      width: 100%;
+      padding: 8px;
+      margin: 6px 0;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>GRANJA FLORA NORTE</h1>
+  <p>Plantas • Vasos • Varejos • Manutenção</p>
+</header>
+
+<nav>
+  <a href="#inicio">Início</a>
+  <a href="#plantas">Plantas</a>
+  <a href="#vasos">Vasos</a>
+  <a href="#varejos">Varejos</a>
+  <a href="#promocoes">Promoções</a>
+  <a href="#manutencao">Manutenção</a>
+  <a href="#login">Admin</a>
+</nav>
+
+<section id="inicio">
+  <h2>Bem-vindo</h2>
+  <p>Qualidade, cuidado e amor pelas plantas.</p>
+  <a class="btn" href="https://wa.me/5584988090921">WhatsApp +55 84 9 8809-0921<br>Jakson Queiroz</a>
+</section>
+
+<section id="plantas"><h2>Plantas</h2><div id="listaPlantas" class="grid"></div></section>
+<section id="vasos"><h2>Vasos</h2><div id="listaVasos" class="grid"></div></section>
+<section id="varejos"><h2>Varejos</h2><div id="listaVarejos" class="grid"></div></section>
+<section id="promocoes"><h2>Promoções</h2><div id="listaPromocoes" class="grid"></div></section>
+
+<section id="manutencao">
+  <h2>Manutenção</h2>
+  <p>Falar com o número abaixo:</p>
+  <p><strong>+55 84 9 8809-0921</strong><br>Jakson Queiroz</p>
+</section>
+
+<section id="login">
+  <h2>Área Administrativa</h2>
+  <input type="password" id="senha" placeholder="Senha" />
+  <button class="btn" onclick="login()">Entrar</button>
+</section>
+
+<section id="admin" class="hidden">
+  <h2>Painel Administrativo</h2>
+  <h3>Adicionar Item</h3>
+  <input id="nome" placeholder="Nome" />
+  <input id="preco" placeholder="Preço (opcional)" />
+  <input id="foto" placeholder="Link da foto (Google)" />
+  <select id="categoria">
+    <option value="plantas">Plantas</option>
+    <option value="vasos">Vasos</option>
+    <option value="varejos">Varejos</option>
+    <option value="promocoes">Promoções</option>
+  </select>
+  <button class="btn" onclick="addItem()">Adicionar</button>
+</section>
+
+<footer>
+  <p>📍 R. São Benedito, S/N, São Gonçalo do Amarante - RN, 59290-000</p>
+  <p>📸 Instagram: GRANJA.FLORANORTE</p>
+  <p>📲 WhatsApp: (84) 9 8809-0921 - Jakson Queiroz</p>
+</footer>
+
+<script>
+  const senhaCorreta = "Granja2408";
+  const dados = JSON.parse(localStorage.getItem('dados')) || { plantas: [], vasos: [], varejos: [], promocoes: [] };
+
+  function render() {
+    ['plantas','vasos','varejos','promocoes'].forEach(cat => {
+      const div = document.getElementById('lista' + cat.charAt(0).toUpperCase() + cat.slice(1));
+      div.innerHTML = '';
+      dados[cat].forEach(i => {
+        div.innerHTML += `<div class='card'>${i.foto ? `<img src='${i.foto}'>` : ''}<h4>${i.nome}</h4>${i.preco ? `<p>R$ ${i.preco}</p>` : ''}</div>`;
+      });
+    });
+    localStorage.setItem('dados', JSON.stringify(dados));
+  }
+
+  function login() {
+    if (document.getElementById('senha').value === senhaCorreta) {
+      document.getElementById('admin').classList.remove('hidden');
+      alert('Bem-vindo administrador');
+    } else alert('Senha incorreta');
+  }
+
+  function addItem() {
+    const nome = nome.value;
+    const preco = preco.value;
+    const foto = foto.value;
+    const cat = categoria.value;
+    if (!nome) return alert('Nome obrigatório');
+    dados[cat].push({ nome, preco, foto });
+    render();
+    nome.value = preco.value = foto.value = '';
+  }
+
+  render();
+</script>
+
+</body>
+</html>
